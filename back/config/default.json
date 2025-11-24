@@ -1,0 +1,44 @@
+{
+  "port": 5001,
+  "tokens": {
+    "secret": "superDuperSecret",
+    "accessToken": {
+      "expiresIn": "5m"
+    },
+    "refreshToken": {
+      "expiresIn": "1d"
+    }
+  },
+  "auth": {
+    "confirmEmailTTL": "1h",
+    "resetPasswordTTL": "1h"
+  },
+  "s3": {
+    "region": "us-east-1",
+    "bucket": "my-bucket",
+    "accessKeyId": "",
+    "secretAccessKey": ""
+  },
+  "redis": {
+    "url": "redis://localhost:6379/0"
+  },
+  "db": {
+    "host": "localhost",
+    "username": "root",
+    "password": "root",
+    "database": "my-track-manager",
+    "logging": true
+  },
+  "webClient": {
+    "url": "http://localhost:3000"
+  },
+  "smtp": {
+    "host": "smtp.gmail.com",
+    "port": 587,
+    "secure": false,
+    "auth": {
+      "user": "mwttest2021@gmail.com",
+      "pass": "kynt nmcj xpai txcl"
+    }
+  }
+}

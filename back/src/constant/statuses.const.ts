@@ -1,0 +1,37 @@
+export const LOAD_STATUSES = {
+  AVAILABLE: 'available',
+  ACCEPTED: 'accepted',
+  OPEN: 'open',
+  COVERED: 'covered',
+  DISPATCHED: 'dispatched',
+  AT_PICKUP: 'at_pickup',
+  LOADED: 'loaded',
+  IN_TRANSIT: 'in_transit',
+  AT_CONSIGNED: 'at_consigned',
+  DELIVERED: 'delivered',
+  TONU: 'tonu',
+} as const;
+
+export type LoadStatusType = (typeof LOAD_STATUSES)[keyof typeof LOAD_STATUSES];
+
+export const LOAD_STATUS_GROUP_KEYS = {
+  ALL: 'all',
+  ALL_FINISHED: 'all-finished',
+  WAITING: 'waiting',
+  IN_TRANSIT: 'in_transit',
+  DELIVERED: 'delivered',
+  FINISHED: 'success',
+  CANCELLED: 'cancelled',
+} as const;
+
+export type LoadStatusGroupKeyType = (typeof LOAD_STATUS_GROUP_KEYS)[keyof typeof LOAD_STATUS_GROUP_KEYS];
+
+export const LOAD_STATUS_GROUPS: Record<LoadStatusGroupKeyType, LoadStatusType[]> = {
+  [LOAD_STATUS_GROUP_KEYS.ALL]: Object.values(LOAD_STATUSES),
+  [LOAD_STATUS_GROUP_KEYS.ALL_FINISHED]: [LOAD_STATUSES.DELIVERED, LOAD_STATUSES.TONU],
+  [LOAD_STATUS_GROUP_KEYS.FINISHED]: [LOAD_STATUSES.DELIVERED],
+  [LOAD_STATUS_GROUP_KEYS.CANCELLED]: [LOAD_STATUSES.TONU],
+  [LOAD_STATUS_GROUP_KEYS.WAITING]: [LOAD_STATUSES.AVAILABLE, LOAD_STATUSES.ACCEPTED, LOAD_STATUSES.OPEN, LOAD_STATUSES.COVERED],
+  [LOAD_STATUS_GROUP_KEYS.IN_TRANSIT]: [LOAD_STATUSES.DISPATCHED, LOAD_STATUSES.AT_PICKUP, LOAD_STATUSES.IN_TRANSIT, LOAD_STATUSES.LOADED],
+  [LOAD_STATUS_GROUP_KEYS.DELIVERED]: [LOAD_STATUSES.AT_CONSIGNED],
+};

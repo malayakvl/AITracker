@@ -1,0 +1,6 @@
+{
+  "watch": ["src", "config", "nodemon/server.json"],
+  "ext": ".ts, .json",
+  "ignore": ["**/*.spec.ts"],
+  "exec": "node -r ts-node/register src/server.ts"
+}

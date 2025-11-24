@@ -1,0 +1,73 @@
+image: node:20
+
+pipelines:
+  branches:
+    main:
+      - step:
+          name: "Build & Deploy App"
+          script:
+            # Архивируем проект, включая ci-cd
+            - mkdir -p tmp-archive
+            - tar czf tmp-archive/deploy-app.tar.gz --exclude=deploy-app.tar.gz .
+            - mv tmp-archive/deploy-app.tar.gz .
+            - rmdir tmp-archive
+            # Создаём папку приложения на сервере (если нет)
+            - pipe: atlassian/ssh-run:0.8.1
+              variables:
+                SSH_USER: 'ec2-user'
+                SERVER: $EC2_PUBLIC_IP
+                COMMAND: "mkdir -p /home/ec2-user/$APP_FOLDER_NAME"
+            # Копируем архив на сервер
+            - pipe: atlassian/scp-deploy:1.5.2
+              variables:
+                USER: 'ec2-user'
+                SERVER: $EC2_PUBLIC_IP
+                REMOTE_PATH: "/home/ec2-user/$APP_FOLDER_NAME/deploy-app.tar.gz"
+                LOCAL_PATH: "deploy-app.tar.gz"
+            # Всё дальнейшее происходит уже в этой папке!
+            - pipe: atlassian/ssh-run:0.8.1
+              variables:
+                SSH_USER: 'ec2-user'
+                SERVER: $EC2_PUBLIC_IP
+                COMMAND: |
+                  cd /home/ec2-user/$APP_FOLDER_NAME
+                  # Бэкапы
+                  rm -rf backup3
+                  mv backup2 backup3 2>/dev/null || true
+                  mv backup1 backup2 2>/dev/null || true
+                  mv current backup1 2>/dev/null || true
+                  # Распаковываем сразу в current
+                  mkdir -p current
+                  tar xzf deploy-app.tar.gz -C current --strip-components=0
+                        # Копируем .env с S3
+                  aws s3 cp s3://mytrackmanager/deploys/$APP_FOLDER_NAME/config/production.json current/config/production.json
+                  ls -la current/
+                  cat current/config/production.json || echo "No conf found!"
+                  ls -l current/ci-cd/
+                  chmod +x current/ci-cd/deploy-app.sh || true
+                  cd current
+                  ./ci-cd/deploy-app.sh
+                  cd ..
+                  rm -f deploy-app.tar.gz
+
+  custom:
+    rollback:
+      - step:
+          name: "Rollback App"
+          script:
+            - pipe: atlassian/ssh-run:0.8.1
+              variables:
+                SSH_USER: 'ec2-user'
+                SERVER: $EC2_PUBLIC_IP
+                COMMAND: |
+                  cd /home/ec2-user/$APP_FOLDER_NAME
+                  rm -rf current || true
+                  mv backup1 current || (echo "No backup1 found!" && exit 1)
+                  mv backup2 backup1 || true
+                  mv backup3 backup2 || true
+                  cd current
+                  docker compose -f ci-cd/docker-compose.yml down || true
+                  docker compose -f ci-cd/docker-compose.yml build --no-cache
+                  docker compose -f ci-cd/docker-compose.yml up -d
+                  docker image prune -af
+                  echo "App rollback successful!"

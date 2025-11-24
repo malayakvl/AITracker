@@ -1,0 +1,17 @@
+export const ERRORS = {
+  ERROR_USER_NOT_FOUND: 'User not found',
+  ERROR_INCORRECT_PASSWORD: 'Current password is incorrect',
+  ERROR_USER_ALREADY_REGISTERED: 'User is already exist',
+  ERROR_ROLE_NOT_FOUND: 'Role not found',
+  ERROR_COMPANY_ALREADY_REGISTERED: 'Company is already exist',
+  ERROR_WRONG_EMAIL_OR_PASSWORD: 'Wrong email or password',
+  ERROR_EMAIL_NOT_CONFIRMED: 'Email not confirmed',
+  TOKEN_INVALID_EXPIRED: 'Token invalid or expired',
+  INSUFFICIENT_PERMISSIONS: 'Forbidden: insufficient permissions',
+  NO_STATUS_OR_TRUCK_TYPE: 'It is necessary to indicate the status or type of attraction',
+  NOT_FOUND: 'Not found',
+  ALREADY_REGISTERED: 'Already exist',
+  ALREADY_EXIST: 'Already exist',
+  LOAD_ORDER_ALREADY_EXIST: 'Load order already exists',
+  BLOCK: 'Your Account was blocked. Please contact the administrator',
+} as const;
